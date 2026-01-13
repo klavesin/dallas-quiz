@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Квиз: Код Далласа</title>
+  <meta name="description" content="20 вопросов про Dallas Mavericks: история, легендарные моменты, баскетбольный язык и задачи на внимательность." />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --text:#e6edf7;
+      --muted:#a7b3c7;
+      --accent:#7dd3fc;
+      --accent2:#60a5fa;
+      --ok:#86efac;
+      --bad:#fb7185;
+      --warn:#fbbf24;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --maxw: 880px;
+      --quiz-bg: url("assets/quiz-bg.png");
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color:var(--text);
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+
+    /* Общий фон страницы */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image: var(--quiz-bg);
+      background-size: cover;
+      background-position: center 20%;
+      filter: blur(2px) saturate(1.05);
+      opacity: .22;
+      z-index: -2;
+    }
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(18,32,67,.75) 0%, rgba(11,18,32,.92) 55%);
+      z-index:-1;
+    }
+
+    .wrap{
+      max-width:var(--maxw);
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      margin: 8px 0 18px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .title{
+      font-size: 26px;
+      letter-spacing:.2px;
+      margin:0;
+    }
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      font-size: 14px;
+      max-width: 60ch;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    /* Квадратная вставка (видно полностью) */
+    .hero{
+      margin: 10px 0 14px;
+      display:grid;
+      gap:10px;
+    }
+    .heroSquare{
+      width:min(560px, 100%);
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,42,.35);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin: 0 auto;
+      position: relative;
+    }
+    .heroSquare::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(90% 70% at 50% 0%, rgba(255,255,255,.08), rgba(0,0,0,0));
+      pointer-events:none;
+    }
+    .heroImg{
+      width:100%;
+      height:100%;
+      object-fit: contain;
+      background: rgba(11,18,32,.35);
+      display:block;
+    }
+    .heroText{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      align-items:center;
+      text-align:center;
+    }
+    .heroTitle{
+      font-weight: 850;
+      letter-spacing:.2px;
+      font-size: 16px;
+      margin:0;
+    }
+    .heroSub{
+      color: rgba(230,237,247,.80);
+      font-size: 12px;
+      margin:0;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom: 14px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      background: rgba(125,211,252,.12);
+      border:1px solid rgba(125,211,252,.25);
+      color: var(--text);
+      font-size: 13px;
+      white-space:nowrap;
+    }
+    .progress{
+      width:100%;
+      height:10px;
+      background: rgba(255,255,255,.10);
+      border-radius:999px;
+      overflow:hidden;
+      margin-bottom: 12px;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+
+    .qhead{
+      margin: 10px 0 12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .qmeta{
+      color: var(--muted);
+      font-size: 13px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .qtext{
+      font-size: 18px;
+      margin:0;
+    }
+
+    .media{
+      margin-top: 10px;
+      display:grid;
+      gap:10px;
+    }
+    .media img{
+      width:100%;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .media video{
+      width:100%;
+      aspect-ratio: 16/9;
+      border-radius: 14px;
+      background:#000;
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    .opts{
+      display:grid;
+      gap:10px;
+      margin-top: 14px;
+    }
+    .opt{
+      position:relative;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(15,23,42,.55);
+      padding: 12px 12px 12px 44px;
+      cursor:pointer;
+      transition: border-color .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .opt:hover{
+      border-color: rgba(125,211,252,.35);
+      background: rgba(15,23,42,.72);
+    }
+    .opt input{
+      position:absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent2);
+      cursor:pointer;
+    }
+    .opt .lbl{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:26px;
+      height:26px;
+      padding:0 8px;
+      border-radius: 9px;
+      background: rgba(125,211,252,.12);
+      border:1px solid rgba(125,211,252,.22);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      flex:0 0 auto;
+    }
+    .optText{
+      margin: 2px 0 0;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      margin-top: 16px;
+    }
+    button{
+      appearance:none;
+      border:0;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor:pointer;
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.14);
+      transition: background .12s ease, border-color .12s ease;
+    }
+    button:hover{
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,255,255,.20);
+    }
+    button.primary{
+      background: linear-gradient(90deg, rgba(125,211,252,.30), rgba(96,165,250,.30));
+      border-color: rgba(125,211,252,.35);
+    }
+    button.primary:hover{
+      background: linear-gradient(90deg, rgba(125,211,252,.38), rgba(96,165,250,.38));
+    }
+    button:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+    }
+
+    .toast{
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(251,113,133,.25);
+      background: rgba(251,113,133,.08);
+      color: var(--text);
+      display:none;
+    }
+
+    /* Инструкция */
+    .introRule{
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: .2px;
+      color: rgba(251,191,36,.98);
+      text-align: center;
+      text-shadow: 0 10px 26px rgba(0,0,0,.35);
+    }
+    .introBox{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,42,.40);
+      padding: 12px 14px;
+      margin: 0 0 14px;
+    }
+    .introBox p{
+      margin: 8px 0;
+      color: rgba(230,237,247,.92);
+      font-size: 14px;
+    }
+    .introBox b{ color: rgba(251,191,36,.98); }
+    .introList{
+      margin: 10px 0 8px 18px;
+      padding: 0;
+      color: rgba(230,237,247,.92);
+      font-size: 14px;
+    }
+    .introList li{ margin: 6px 0; }
+
+    /* Разбор */
+    .ansOk{ color: rgba(134,239,172,.96); font-weight: 850; }
+    .ansBad{ color: rgba(251,113,133,.96); font-weight: 850; }
+    .ansCorrect{ color: rgba(134,239,172,.96); font-weight: 850; }
+    .explain{
+      margin-top: 8px;
+      color: rgba(251,191,36,.95);
+      font-size: 13px;
+    }
+
+    details{
+      margin-top: 14px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,42,.45);
+      padding: 10px 12px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight: 800;
+    }
+    .breakdown{
+      margin-top: 10px;
+      display:grid;
+      gap:10px;
+    }
+    .bitem{
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,42,.35);
+      padding: 10px 12px;
+    }
+    .bitemTop{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .tag.ok{
+      border-color: rgba(134,239,172,.25);
+      background: rgba(134,239,172,.08);
+      color: var(--text);
+    }
+    .tag.bad{
+      border-color: rgba(251,113,133,.25);
+      background: rgba(251,113,133,.08);
+      color: var(--text);
+    }
+    .small{
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 480px){
+      .title{ font-size: 22px; }
+      .heroSquare{ width: min(420px, 100%); }
+      .introRule{ font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1 class="title">Код Далласа</h1>
+        <p class="subtitle">20 вопросов про Dallas Mavericks: история, легендарные моменты, баскетбольный язык и задачи на внимательность.</p>
+      </div>
+    </header>
+
+    <main class="card" id="app"></main>
+  </div>
+
+<script>
+const quiz = {
+  title: "Код Далласа",
+  description: "Отвечай по вариантам A/B/C/D (иногда будет несколько правильных — это будет уточнено). Есть вопросы двух уровней: обычные и хард.",
+  questions: [
+    {
+      id: 1,
+      text: "MFFL — это что?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Most Fearless Free-Throw Leaders" },
+        { key:"B", text:"Mavs Fan For Life" },
+        { key:"C", text:"Mavericks Franchise First Lineup" },
+        { key:"D", text:"My Favorite Finals Legends" }
+      ],
+      correct: ["B"],
+      explain: "Фирменный фан-слоган Далласа."
+    },
+    {
+      id: 2,
+      text: "В каком году была основана франшиза Даллас Маверикс?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"1979" },
+        { key:"B", text:"1980" },
+        { key:"C", text:"1984" },
+        { key:"D", text:"1990" }
+      ],
+      correct: ["B"],
+      explain: "Речь про 1980 год (в материалах клуба/NBA часто фиксируют дату 1 мая 1980 как официальный «старт»)."
+    },
+    {
+      id: 3,
+      text: "В каком году Марк Кьюбан купил контрольный пакет Мавс?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"1996" },
+        { key:"B", text:"2000" },
+        { key:"C", text:"2004" },
+        { key:"D", text:"2011" }
+      ],
+      correct: ["B"],
+      explain: "Сделка закрывалась в январе 2000."
+    },
+    {
+      id: 4,
+      text: "Какие номера у Далласа выведены из обращения или официально объявлены к выведению?",
+      type: "multi",
+      points: 2,
+      options: [
+        { key:"A", text:"12" },
+        { key:"B", text:"15" },
+        { key:"C", text:"22" },
+        { key:"D", text:"24" },
+        { key:"E", text:"41" },
+        { key:"F", text:"77" }
+      ],
+      correct: ["A","B","C","D","E"],
+      explain: "Выведены 12/15/22/41, а 24 Марка Аггирре официально объявлен к церемонии вывода номера (в материалах клуба/на nba.com указывали дату церемонии 29.01, домашний матч с Шарлотт)."
+    },
+    {
+      id: 5,
+      text: "Как зовут коня-талисмана клуба?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Чамп" },
+        { key:"B", text:"Рауди" },
+        { key:"C", text:"Бенни" },
+        { key:"D", text:"Роки" }
+      ],
+      correct: ["A"],
+      explain: "У Далласа два маскота (Чамп и MavsMan), но конь — именно Чамп."
+    },
+    {
+      id: 6,
+      text: "Плей-офф 2011: в каком порядке Даллас прошёл соперников?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Лейкерс → Спёрс → Тандер → Майами" },
+        { key:"B", text:"Блейзерс → Лейкерс → Тандер → Майами" },
+        { key:"C", text:"Тандер → Лейкерс → Блейзерс → Майами" },
+        { key:"D", text:"Блейзерс → Тандер → Лейкерс → Майами" }
+      ],
+      correct: ["B"],
+      explain: "Классический маршрут чемпионского плей-офф."
+    },
+    {
+      id: 7,
+      text: "Сколько матчей понадобилось Мавс, чтобы выиграть титул в 2011?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"4" },
+        { key:"B", text:"5" },
+        { key:"C", text:"6" },
+        { key:"D", text:"7" }
+      ],
+      correct: ["C"],
+      explain: "Финал выигран 4–2, то есть понадобилось 6 матчей."
+    },
+    {
+      id: 8,
+      text: "«Расстрел Лейкерс» 2011: кто попал 9 трёхочковых в том самом матче?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Предраг Стоякович" },
+        { key:"B", text:"Джейсон Кидд" },
+        { key:"C", text:"Джейсон Терри" },
+        { key:"D", text:"Дешоун Стивенсон" }
+      ],
+      correct: ["C"],
+      explain: "Терри = 9/10 из-за дуги в 4-й игре."
+    },
+    {
+      id: 9,
+      text: "Чем закончился тот 4-ый матч против Лейкерс (2011)?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"ДАЛ 122–86 ЛАЛ" },
+        { key:"B", text:"ДАЛ 112–98 ЛАЛ" },
+        { key:"C", text:"ДАЛ 98–92 ЛАЛ" },
+        { key:"D", text:"ДАЛ 95–93 ЛАЛ" }
+      ],
+      correct: ["A"],
+      explain: "Легендарный разгром и свип серии."
+    },
+    {
+      id: 10,
+      text: "Рекорд Дирка: что именно он сделал в первой игре против OKC (2011)?",
+      type: "single",
+      points: 2,
+      options: [
+        { key:"A", text:"9/9 из-за дуги" },
+        { key:"B", text:"24/24 штрафных без промаха (рекорд)" },
+        { key:"C", text:"10 блок-шотов" },
+        { key:"D", text:"Трипл-дабл без потерь" }
+      ],
+      correct: ["B"],
+      explain: "24/24 — рекорд НБА по реализованным штрафным без промаха в одном матче (регулярка или плей-офф)."
+    },
+    {
+      id: 11,
+      text: "Финал 2011, 2 игра: какой был итоговый счёт?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"95–93 (победа ДАЛ)" },
+        { key:"B", text:"86–83 (победа ДАЛ)" },
+        { key:"C", text:"122–86 (победа ДАЛ)" },
+        { key:"D", text:"106–99 (победа ДАЛ)" }
+      ],
+      correct: ["A"],
+      explain: "Тот самый матч с победным проходом Дирка в концовке."
+    },
+    {
+      id: 12,
+      text: "Рекорд франшизы по очкам в матче: сколько очков набрал Лука против Атланты (январь 2024)?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"60" },
+        { key:"B", text:"66" },
+        { key:"C", text:"71" },
+        { key:"D", text:"73" }
+      ],
+      correct: ["D"],
+      explain: "73 = рекорд Мавс по очкам в одной игре."
+    },
+    {
+      id: 13,
+      text: "Сколько очков Лука набрал в первой половине того матча на 73 очка?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"35" },
+        { key:"B", text:"39" },
+        { key:"C", text:"41" },
+        { key:"D", text:"45" }
+      ],
+      correct: ["C"],
+      explain: "41 уже к большому перерыву."
+    },
+    {
+      id: 14,
+      text: "Кто лидер Мавс по очкам за всю историю регулярного сезона?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Дирк Новицки" },
+        { key:"B", text:"Лука Дончич" },
+        { key:"C", text:"Роландо Блэкман" },
+        { key:"D", text:"Марк Агуайр (Агирре)" }
+      ],
+      correct: ["A"],
+      explain: "У Дирка 31 560 очков за карьеру, и он лидер франшизы."
+    },
+    {
+      id: 15,
+      text: "Почему финал 2011 называли «рематчем»?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Потому что Даллас играл с тем же соперником, что и в финале 2006" },
+        { key:"B", text:"Потому что финал был «best of 5» как раньше" },
+        { key:"C", text:"Потому что команды играли второй раз в том же сезоне" },
+        { key:"D", text:"Потому что Дирк уже выигрывал титул" }
+      ],
+      correct: ["A"],
+      explain: "Снова Майами, как и в 2006."
+    },
+    {
+      id: 16,
+      text: "Кто был MVP финала 2011?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Джейсон Кидд" },
+        { key:"B", text:"Дирк Новицки" },
+        { key:"C", text:"Дуэйн Уэйд" },
+        { key:"D", text:"Леброн Джеймс" }
+      ],
+      correct: ["B"],
+      explain: "MVP финала 2011 — Дирк Новицки."
+    },
+    {
+      id: 17,
+      text: "После сделки 2023 (продажа контрольного пакета акций Мириам Адельсон и Патрику Дюмонту): что точно осталось за Марком Кубаном?",
+      type: "single",
+      points: 2,
+      options: [
+        { key:"A", text:"Он полностью ушёл и не имеет доли" },
+        { key:"B", text:"Он сохранил миноритарную долю (27%) и контроль над баскетбольными операциями" },
+        { key:"C", text:"Он стал главным тренером" },
+        { key:"D", text:"Он стал генеральным менеджером" }
+      ],
+      correct: ["B"],
+      explain: "Кьюбан сохранил миноритарную долю (27%) и контроль над баскетбольными операциями. Он хотел управлять хоть чем-то, но в итоге остался в основном с акциями (по его версии, так решила лига)."
+    },
+    {
+      id: 18,
+      text: "Кто такие «винги» в баскетболе?",
+      type: "single",
+      points: 1,
+      options: [
+        { key:"A", text:"Только центровые, которые ставят заслоны" },
+        { key:"B", text:"Фланговые игроки (обычно 2–3 номер, иногда «маленькая 4»), которые дают спейсинг и держат периметр в защите" },
+        { key:"C", text:"Только разыгрывающие" },
+        { key:"D", text:"Игроки, которые всегда бросают только из угла" }
+      ],
+      correct: ["B"],
+      explain: "«Крылья», которые склеивают нападение и периметровую защиту."
+    },
+    {
+      id: 19,
+      text: "Метрики (на засыпку): что показывает 3PAr?",
+      type: "single",
+      points: 2,
+      options: [
+        { key:"A", text:"Процент попаданий из-за дуги" },
+        { key:"B", text:"Доля трёхочковых попыток от всех бросков с игры" },
+        { key:"C", text:"Количество трёхочковых за матч" },
+        { key:"D", text:"Процент штрафных" }
+      ],
+      correct: ["B"],
+      explain: "Это про «профиль бросков», а не про точность: доля 3PA от всех бросков с игры."
+    },
+    {
+      id: 20,
+      text: "Узнай комбинацию по эпизоду: что это за розыгрыш?",
+      type: "single",
+      points: 2,
+      media: {
+        mp4: "assets/q20.mp4",
+        images: []
+      },
+      options: [
+        { key:"A", text:"Double Drag (два заслона подряд в транзишне)" },
+        { key:"B", text:"Spain Pick-and-Roll (испанский пик-н-ролл)" },
+        { key:"C", text:"Stack Pick-and-Roll (PnR со «стэком» = два игрока рядом, один заслоняет, второй сразу участвует)" },
+        { key:"D", text:"Step-Up / Flat Pick-and-Roll (обычный высокий PnR, заслон «в лоб»)" }
+      ],
+      correct: ["B"],
+      explain: "Испанский пик-н-ролл — более хитрая версия PnR с дополнительным заслоном и движением третьего игрока; это хорошо ложится на стиль Мавс времён Луки."
+    }
+  ],
+  ranks: [
+    { min: 0,  max: 8,  title: "Новичок на трибуне", note: "Нормально. Пройдёшь пару плей-офф-серий — и результат резко вырастет." },
+    { min: 9,  max: 14, title: "Фан с базой",       note: "Ты уже в теме: знаешь контекст и ключевые моменты." },
+    { min: 15, max: 18, title: "Настоящий MFFL",     note: "Уровень уверенный. Это уже «свой человек»." },
+    { min: 19, max: 22, title: "Знаток Далласа",     note: "Ты явно смотришь не только хайлайты." },
+    { min: 23, max: 25, title: "Легенда комьюнити",  note: "Судя по всему, ты можешь объяснить другим, что это за комбо и почему оно сработало." }
+  ]
+};
+
+const app = document.getElementById("app");
+let idx = -1;
+const answers = new Map();
+
+function totalMaxPoints(){
+  return quiz.questions.reduce((s,q)=>s+(q.points||1),0);
+}
+function rankFor(score){
+  const r = quiz.ranks.find(x => score >= x.min && score <= x.max);
+  return r || { title: "Результат", note:"" };
+}
+function heroBlock(title, sub){
+  const subHtml = sub ? `<p class="heroSub">${sub}</p>` : ``;
+  return `
+    <div class="hero">
+      <div class="heroSquare">
+        <img class="heroImg" src="assets/quiz-bg.png" alt="Обложка квиза">
+      </div>
+      <div class="heroText">
+        <p class="heroTitle">${title}</p>
+        ${subHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderIntro(){
+  const maxPts = totalMaxPoints();
+  app.innerHTML = `
+    <p class="introRule">Инструкция к квизу</p>
+    <div class="introBox">
+      <p>Привет-привет!</p>
+      <p>Тебя ждёт 20 вопросов про <b>Dallas Mavericks</b>: история, легендарные моменты, немного баскетбольного языка и пара задач «на внимательность».</p>
+      <ul class="introList">
+        <li>Отвечай по вариантам <b>A/B/C/D</b> (иногда будет несколько правильных — это будет уточнено).</li>
+        <li>Есть вопросы двух уровней: <b>обычные</b> и <b>хард</b>. За хард даётся больше баллов.</li>
+        <li>В конце теста можно посмотреть результаты и будет короткое пояснение — чтобы даже ошибки работали в плюс.</li>
+        <li>В финале ты получишь свой результат: какой ты фанат Мавс по набранным баллам.</li>
+      </ul>
+      <p>Друже, играй честно, без гугла. Так интереснее — и результат реально про тебя.</p>
+      <p><b>Go, Mavs!</b></p>
+    </div>
+
+    ${heroBlock(quiz.title, "")}
+    <div class="row">
+      <div class="pill">20 вопросов · ${maxPts} баллов максимум</div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="bar" style="width:0%"></div></div>
+
+    <div class="actions">
+      <button class="primary" id="startBtn">Начать квиз</button>
+    </div>
+  `;
+  document.getElementById("startBtn").addEventListener("click", ()=>{
+    idx = 0;
+    renderQuestion();
+  });
+}
+
+function renderMedia(media){
+  if(!media) return "";
+  let out = `<div class="media">`;
+  if(media.mp4){
+    out += `
+      <video controls preload="metadata">
+        <source src="${media.mp4}" type="video/mp4">
+        Ваш браузер не поддерживает видео.
+      </video>
+    `;
+  }
+  if(Array.isArray(media.images)){
+    for(const img of media.images){
+      out += `<img src="${img}" alt="Иллюстрация к вопросу">`;
+    }
+  }
+  out += `</div>`;
+  return out;
+}
+
+function renderQuestion(){
+  const q = quiz.questions[idx];
+  const step = idx + 1;
+  const pct = Math.round((step-1) / quiz.questions.length * 100);
+  const selected = answers.get(q.id) || [];
+  const isMulti = q.type === "multi";
+  const inputType = isMulti ? "checkbox" : "radio";
+
+  const optsHtml = q.options.map(o => {
+    const checked = selected.includes(o.key) ? "checked" : "";
+    return `
+      <label class="opt">
+        <input type="${inputType}" name="q${q.id}" value="${o.key}" ${checked} />
+        <div class="lbl">
+          <div class="badge">${o.key}</div>
+          <div class="optText">${o.text}</div>
+        </div>
+      </label>
+    `;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="row">
+      <div class="pill">Вопрос ${step} из ${quiz.questions.length}</div>
+      <div class="pill">Баллы: <b>${q.points || 1}</b></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="bar" style="width:${pct}%"></div></div>
+
+    ${heroBlock(`Вопрос ${step}`, `${isMulti ? "Множественный выбор" : "Один ответ"} · ${q.points || 1} балл(а)`)}
+
+    <div class="qhead">
+      <div class="qmeta">
+        <span>${isMulti ? "Множественный выбор" : "Один ответ"}</span>
+        <span>•</span>
+        <span>${q.points || 1} балл(а)</span>
+      </div>
+      <h2 class="qtext">${q.text}</h2>
+      ${renderMedia(q.media)}
+    </div>
+
+    <div class="opts" id="opts">${optsHtml}</div>
+    <div class="toast" id="toast">Выбери хотя бы один вариант.</div>
+
+    <div class="actions">
+      <button id="backBtn" ${idx===0?"disabled":""}>Назад</button>
+      <button class="primary" id="nextBtn">${idx===quiz.questions.length-1 ? "Завершить" : "Дальше"}</button>
+    </div>
+  `;
+
+  app.querySelectorAll('input[name="q'+q.id+'"]').forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      const picked = Array.from(app.querySelectorAll('input[name="q'+q.id+'"]:checked')).map(x=>x.value);
+      answers.set(q.id, picked);
+      if(picked.length > 0){
+        const t = document.getElementById("toast");
+        if(t) t.style.display = "none";
+      }
+    });
+  });
+
+  document.getElementById("backBtn").addEventListener("click", ()=>{
+    if(idx>0){ idx--; renderQuestion(); }
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", ()=>{
+    const picked = Array.from(app.querySelectorAll('input[name="q'+q.id+'"]:checked')).map(x=>x.value);
+    if(picked.length === 0){
+      const t = document.getElementById("toast");
+      t.style.display = "block";
+      return;
+    }
+    answers.set(q.id, picked);
+    if(idx < quiz.questions.length-1){
+      idx++;
+      renderQuestion();
+    } else {
+      renderResults();
+    }
+  });
+}
+
+function sameSet(a,b){
+  if(a.length !== b.length) return false;
+  const s1 = new Set(a);
+  for(const x of b) if(!s1.has(x)) return false;
+  return true;
+}
+
+function renderResults(){
+  const maxPts = totalMaxPoints();
+  let score = 0;
+
+  const breakdown = quiz.questions.map(q=>{
+    const picked = (answers.get(q.id) || []).slice().sort();
+    const corr = q.correct.slice().sort();
+    const ok = sameSet(picked, corr);
+    const pts = ok ? (q.points || 1) : 0;
+    score += pts;
+    return { q, picked, ok, pts };
+  });
+
+  const r = rankFor(score);
+  const pct = Math.round((score / maxPts) * 100);
+
+  const items = breakdown.map((b,i)=>{
+    const pickedText = b.picked.length ? b.picked.join(", ") : "—";
+    const correctText = b.q.correct.join(", ");
+    return `
+      <div class="bitem">
+        <div class="bitemTop">
+          <div>
+            <div><b>Вопрос ${i+1}.</b> ${b.q.text}</div>
+            <div class="small">Твой ответ: <span class="${b.ok ? "ansOk":"ansBad"}">${pickedText}</span> · Правильно: <span class="ansCorrect">${correctText}</span> · Баллы: <b>${b.pts}</b>/${b.q.points||1}</div>
+            <div class="explain">${b.q.explain || ""}</div>
+          </div>
+          <div class="tag ${b.ok ? "ok":"bad"}">${b.ok ? "Верно":"Мимо"}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="row">
+      <div class="pill">Результат</div>
+      <div class="pill">Точность: ${pct}%</div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="bar" style="width:100%"></div></div>
+
+    ${heroBlock("Финиш", `${score} из ${maxPts} · ${r.title}`)}
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:baseline; justify-content:space-between; margin-top:6px;">
+      <div>
+        <div style="font-size:34px;font-weight:900;letter-spacing:.2px;">${score} / ${maxPts}</div>
+        <div style="color:var(--muted);font-size:13px;margin-top:6px;">${r.note || ""}</div>
+      </div>
+      <div class="pill">${r.title}</div>
+    </div>
+
+    <details>
+      <summary>Разбор по вопросам</summary>
+      <div class="breakdown">${items}</div>
+    </details>
+
+    <div class="actions">
+      <button id="copyBtn">Скопировать результат</button>
+      <button class="primary" id="restartBtn">Пройти ещё раз</button>
+    </div>
+  `;
+
+  document.getElementById("restartBtn").addEventListener("click", ()=>{
+    answers.clear();
+    idx = -1;
+    renderIntro();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async ()=>{
+    const text = `${quiz.title}: ${score}/${maxPts} — ${r.title}`;
+    try{
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Скопировано";
+      setTimeout(()=>btn.textContent="Скопировать результат", 1200);
+    }catch(e){
+      alert(text);
+    }
+  });
+}
+
+renderIntro();
+</script>
+</body>
+</html>
